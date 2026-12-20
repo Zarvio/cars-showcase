@@ -1,132 +1,92 @@
 :root{
-  --bg:#0f1724;
-  --card:#0b1220;
-  --muted:#9aa4b2;
-  --accent:#06b6d4;
-  --accent2:#7c3aed;
-  --glass: rgba(255,255,255,0.03);
-  --success: #16a34a;
-  --danger: #ef4444;
-  --radius: 12px;
-  --maxw: 920px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --bg:#0e1220;--panel:#171c30;--panel2:#202744;--line:#2b3252;
+  --text:#eef1ff;--mute:#8d96ba;--accent:#ffb547;--accent-ink:#2a1a00;--me:#34407e;--r:14px;
 }
-
 *{box-sizing:border-box}
-html,body{height:100%;}
-body{
-  margin:0;
-  background: linear-gradient(180deg,#071023 0%, #07182a 100%);
-  color:#e6eef6;
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-  font-size:15px;
-  line-height:1.35;
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
+.hide{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:var(--panel2);border:1px solid var(--line)}
+input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px}
+input::placeholder{color:var(--mute)}
+
+/* Join screen */
+.join{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.join-card{width:100%;max-width:460px}
+.join h1{font-size:clamp(1.9rem,6.5vw,2.7rem);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:18px 0 14px}
+.lead{color:var(--mute);margin:0 0 26px}
+.join label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.join .btn{width:100%;margin-top:12px;padding:13px}
+.err{color:var(--accent);min-height:1.4em;margin:10px 0 0;font-size:.92rem}
+.points{list-style:none;margin:22px 0 0;padding:18px 0 0;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;display:grid;gap:6px}
+
+/* Room layout */
+.room{max-width:1240px;margin:0 auto;padding:14px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--mute)}
+
+.stage{min-width:0}
+.player-box{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden}
+#pwrap{position:absolute;inset:0}
+#pwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;z-index:2;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);background:var(--panel)}
+.empty strong{color:var(--text);font-size:1.05rem}
+.load{display:flex;gap:10px;margin-top:12px}
+.hint{color:var(--accent);min-height:1.4em;margin:6px 0 0;font-size:.9rem}
+
+.fsb{position:absolute;top:10px;right:10px;z-index:7;display:flex;gap:8px}
+.pill{background:rgba(10,12,24,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:.84rem;font-weight:600;color:#fff}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 7px;margin-left:6px;font-size:.75rem;font-weight:800}
+
+/* Chat */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;height:min(74vh,640px);overflow:hidden}
+.chat-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-head button{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:.8rem;font-weight:600}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.m{align-self:flex-start;background:var(--panel2);border-radius:12px 12px 12px 4px;padding:7px 12px;max-width:88%;overflow-wrap:anywhere}
+.m .who{display:block;font-size:.72rem;font-weight:700;color:var(--mute)}
+.m.me{align-self:flex-end;background:var(--me);border-radius:12px 12px 4px 12px}
+.m.big{font-size:1.7rem;line-height:1.2}
+.sys{align-self:center;color:var(--mute);font-size:.8rem;text-align:center}
+.emo{display:flex;gap:6px;padding:8px 12px 0}
+.emo button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:1.1rem}
+.send{display:flex;gap:8px;padding:10px 12px 12px}
+.send .btn{padding:10px 16px}
+
+/* Toast + floating reactions */
+.toast{position:absolute;top:54px;right:10px;z-index:7;max-width:min(320px,72%);background:rgba(10,12,24,.85);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 13px;font-size:.9rem;cursor:pointer}
+.floaters{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:14%;font-size:2.2rem;animation:rise 2.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-55vh);opacity:0}}
+
+/* Full screen: chat floats over the video and can be hidden */
+.player-box.fs{position:fixed;inset:0;z-index:50;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0}
+.fs .chat{position:absolute;right:12px;bottom:64px;width:min(340px,46%);height:min(62%,420px);background:rgba(12,15,30,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.14);z-index:6}
+.fs .chat.collapsed{display:none}
+.fs .chat-head button{display:inline-flex}
+.fs .m{background:rgba(255,255,255,.12)}
+.fs .m.me{background:rgba(90,106,210,.75)}
+.fs .toast{top:56px}
+@media (max-height:480px){.fs .chat{height:70%;bottom:50px}}
+
+/* Mobile */
+@media (max-width:900px){
+  .room{grid-template-columns:minmax(0,1fr);padding:10px 12px 24px}
+  .player-box{border-radius:12px}
+  .chat{height:58vh;min-height:320px}
 }
-
-/* Layout */
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:18px 20px;
-  max-width:var(--maxw);
-  margin:20px auto 0;
+@media (max-width:480px){
+  .chip{display:none}
+  .btn{padding:10px 14px}
 }
-.brand{font-weight:700; letter-spacing:0.2px; font-size:18px}
-.center{display:flex; align-items:center; justify-content:center; min-height:60vh; padding:20px; max-width:var(--maxw); margin:0 auto 40px;}
-
-.card{
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
-  border-radius:var(--radius);
-  padding:22px;
-  width:100%;
-  color:var(--muted);
-  box-shadow: 0 6px 30px rgba(2,6,23,0.6);
-}
-.card.wide{max-width:760px}
-.card h2{color:#fff; margin:0 0 8px; font-size:20px}
-.card p{margin:8px 0 16px; color:var(--muted)}
-
-/* Buttons */
-.btn{
-  padding:10px 14px;
-  border-radius:10px;
-  background:var(--glass);
-  border:1px solid rgba(255,255,255,0.03);
-  color:#e8f1fb;
-  cursor:pointer;
-  font-weight:600;
-  transition:transform .12s ease, box-shadow .12s;
-}
-.btn:hover{transform:translateY(-3px)}
-.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 6px 18px rgba(124,58,237,0.12)}
-.btn.accent{background:linear-gradient(90deg,#0ea5a4,#06b6d4)}
-.btn.danger{background: linear-gradient(90deg,#f43f5e,#ef4444)}
-
-.actions{display:flex; gap:10px; margin-top:16px;}
-.hint{color:var(--muted); font-size:13px; margin-top:12px;}
-
-/* Key box */
-.keyBox{
-  margin-top:12px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
-  padding:18px;
-  border-radius:10px;
-  font-weight:700;
-  font-size:20px;
-  color:#fff;
-  text-align:center;
-  user-select:none;
-  -webkit-user-select:none;
-  box-shadow: inset 0 -2px 10px rgba(0,0,0,0.25);
-}
-
-/* Admin reveal button - hidden by default (opacity 0) */
-.adminReveal{
-  background:transparent;
-  border:1px dashed rgba(255,255,255,0.04);
-  color:var(--muted);
-  padding:8px 10px;
-  border-radius:8px;
-  opacity:0; pointer-events:none;
-  transition:opacity .3s ease, transform .12s ease;
-}
-.adminReveal.pulse{ transform:scale(1.06); box-shadow:0 10px 30px rgba(6,182,212,0.06) }
-
-/* Pages visibility */
-.page{display:none;}
-.page.active{display:block;}
-
-/* Visitors list */
-.visitors{margin-top:12px; display:flex; flex-direction:column; gap:8px}
-.visitor{
-  display:flex; justify-content:space-between; align-items:center;
-  background:rgba(255,255,255,0.02); padding:10px; border-radius:8px; color:var(--muted);
-}
-.v-id{font-weight:700; color:#fff}
-.v-meta{font-size:13px; color:var(--muted)}
-
-/* Stats */
-.statsRow{display:flex; gap:18px; margin:12px 0;}
-.stat{background:rgba(255,255,255,0.02); padding:14px; border-radius:8px; text-align:center; min-width:160px}
-.statValue{font-size:22px; font-weight:800; color:#fff}
-.statLabel{font-size:13px; color:var(--muted)}
-
-/* modal */
-.modal{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(2,6,23,0.6); z-index:60}
-.modal.hidden{display:none}
-.modalCard{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:20px; border-radius:12px; width:320px; box-shadow:0 10px 40px rgba(2,6,23,0.7)}
-.modalCard h3{margin:0 0 12px; color:#fff}
-.modalCard input{width:100%; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:#fff; margin-bottom:12px}
-
-/* loader */
-.loader{position:fixed; bottom:18px; right:18px; background:linear-gradient(90deg,#0ea5a4,#06b6d4); padding:10px 12px; border-radius:8px; box-shadow:0 8px 30px rgba(6,182,212,0.12)}
-.loader.hidden{display:none}
-
-/* small screens */
-@media (max-width:640px){
-  .topbar{padding:12px}
-  .card{padding:16px}
-  .stat{min-width:120px}
-}
+@media (prefers-reduced-motion:reduce){.float{animation-duration:.01s}}

@@ -1,123 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b0f">
-  <title>Pinora</title>
-  <link rel="icon" type="image/png" href="default.jpg">
-
-  <!-- JS band ho ya fail ho jaye to bhi main page khul jaye -->
-  <noscript><meta http-equiv="refresh" content="1;url=main.html"></noscript>
-
-  <style>
-    :root{
-      --bg:#0b0b0f; --surface:#15151b; --line:#2a2a34;
-      --text:#f5f5f7; --muted:#9a9aa8; --accent:#ff2d55;
-    }
-    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-    html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
-
-    #introOverlay{
-      position:fixed;inset:0;z-index:9999;
-      display:flex;justify-content:center;align-items:center;
-      padding:24px;
-      background:radial-gradient(circle at 50% 40%,#1a1a24 0%,var(--bg) 65%);
-      transition:opacity .5s ease;
-      cursor:pointer;
-    }
-    #introOverlay.hide{opacity:0;pointer-events:none}
-
-    .introContent{display:flex;flex-direction:column;align-items:center;text-align:center}
-
-    #introLogo{
-      width:min(55vw,220px);height:min(55vw,220px);
-      object-fit:cover;border-radius:50%;
-      border:3px solid var(--line);
-      background:var(--surface);
-      box-shadow:0 0 60px rgba(255,45,85,.28);
-      opacity:0;transform:scale(.5);
-      animation:logoIn 1.2s cubic-bezier(.2,.8,.2,1) .1s forwards;
-    }
-    @keyframes logoIn{
-      0%{opacity:0;transform:scale(.5)}
-      60%{opacity:1;transform:scale(1.08)}
-      100%{opacity:1;transform:scale(1)}
-    }
-
-    .brand{
-      margin-top:22px;font-size:34px;font-weight:800;letter-spacing:-.5px;
-      opacity:0;animation:fadeUp .6s ease .7s forwards;
-    }
-    .versionText{
-      margin-top:8px;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.5px;
-      opacity:0;animation:fadeUp .6s ease .9s forwards;
-    }
-    @keyframes fadeUp{
-      from{opacity:0;transform:translateY(8px)}
-      to{opacity:1;transform:translateY(0)}
-    }
-
-    .loadBar{
-      margin-top:28px;width:120px;height:4px;border-radius:4px;
-      background:var(--surface);overflow:hidden;
-      opacity:0;animation:fadeUp .6s ease 1s forwards;
-    }
-    .loadBar span{
-      display:block;height:100%;width:0;border-radius:4px;
-      background:linear-gradient(90deg,var(--accent),#ffb800);
-      animation:fill 1.9s ease-out 1.1s forwards;
-    }
-    @keyframes fill{to{width:100%}}
-
-    @media (prefers-reduced-motion:reduce){
-      #introLogo,.brand,.versionText,.loadBar{animation:none;opacity:1;transform:none}
-      .loadBar span{animation:none;width:100%}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watchroom - Watch YouTube together, in sync</title>
+<meta name="description" content="Create a private room, share the link and watch the same YouTube video at the same moment. Live chat included. No sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Intro Overlay -->
-<div id="introOverlay">
-  <div class="introContent">
-    <img src="default.jpg" alt="Pinora Logo" id="introLogo">
-    <div class="brand">Pinora</div>
-    <div class="versionText">Version 3.0</div>
-    <div class="loadBar"><span></span></div>
+<main id="join" class="join">
+  <div class="join-card">
+    <div class="brand">Watchroom</div>
+    <h1>Watch YouTube together, in perfect sync.</h1>
+    <p class="lead">Create a room, send the link, and watch the same video at the same moment. Chat while you watch. No sign-up needed.</p>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="20" placeholder="e.g. Alex" autocomplete="off">
+    <button id="go" class="btn primary">Create or join room</button>
+    <p id="err" class="err" role="alert"></p>
+    <ul class="points">
+      <li>Play, pause and seek stay in sync</li>
+      <li>Live chat and emoji reactions</li>
+      <li>Works on phone, tablet and desktop</li>
+    </ul>
   </div>
+</main>
+
+<div id="room" class="room hide">
+  <header class="top">
+    <div class="brand">Watchroom</div>
+    <div class="top-actions">
+      <span class="chip" id="code"></span>
+      <button id="copy" class="btn ghost">Copy invite link</button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="player-box" id="box">
+      <div class="empty" id="empty">
+        <div>
+          <strong>No video yet</strong><br>
+          Paste a YouTube link below, then share the invite link so others can join.
+        </div>
+      </div>
+      <div id="pwrap"><div id="player"></div></div>
+      <div class="floaters" id="floaters"></div>
+      <div class="fsb">
+        <button id="chatPill" class="pill hide">Chat <span id="badge" class="badge hide">0</span></button>
+        <button id="fsBtn" class="pill">Full screen</button>
+      </div>
+      <div id="toast" class="toast hide" role="status"></div>
+    </div>
+    <div class="load">
+      <input id="yt" placeholder="Paste a YouTube link" autocomplete="off">
+      <button id="load" class="btn primary">Play</button>
+    </div>
+    <p id="hint" class="hint" role="status"></p>
+  </section>
+
+  <aside class="chat" id="chat">
+    <div class="chat-head">
+      <b>Chat</b>
+      <button id="chatHide" type="button">Hide chat</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="emo" id="emo"></div>
+    <div class="send">
+      <input id="txt" maxlength="300" placeholder="Send a message" autocomplete="off">
+      <button id="sendBtn" class="btn primary">Send</button>
+    </div>
+  </aside>
 </div>
 
-<script>
-(function () {
-  const TARGET = "main.html";
-  const SHOW_MS = 3000;   // splash kitni der dikhe
-  let done = false;
-
-  // logo na mile to default dp.jpg, wo bhi na mile to chhupa do (broken icon na dikhe)
-  const logo = document.getElementById("introLogo");
-  logo.addEventListener("error", function () {
-    if (!logo.dataset.retry) { logo.dataset.retry = "1"; logo.src = "dp.jpg"; }
-    else logo.style.visibility = "hidden";
-  });
-
-  function go() {
-    if (done) return;       // sirf ek hi baar chale
-    done = true;
-    const overlay = document.getElementById("introOverlay");
-    overlay.classList.add("hide");
-    // replace: back dabane par dobara splash pe na aaye
-    setTimeout(() => location.replace(TARGET), 450);
-  }
-
-  // ek hi timer (pehle 2 alag timers the)
-  setTimeout(go, SHOW_MS);
-
-  // tap / click / Enter karne par splash skip
-  document.getElementById("introOverlay").addEventListener("click", go);
-  document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") go(); });
-})();
-</script>
-
+<script type="module" src="app.js"></script>
 </body>
 </html>

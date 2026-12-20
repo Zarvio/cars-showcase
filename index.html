@@ -5,35 +5,177 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watchroom - Watch YouTube together, in sync</title>
 <meta name="description" content="Create a private room, share the link and watch the same YouTube video at the same moment. Live chat included. No sign-up.">
+<meta name="theme-color" content="#0b1018">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b82f6'/%3E%3Cpath d='M25 19l22 13-22 13z' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main id="join" class="join">
-  <div class="join-card">
-    <div class="brand">Watchroom</div>
-    <h1>Watch YouTube together, in perfect sync.</h1>
-    <p class="lead">Create a room, send the link, and watch the same video at the same moment. Chat while you watch. No sign-up needed.</p>
-    <label for="name">Your name</label>
-    <input id="name" maxlength="20" placeholder="e.g. Alex" autocomplete="off">
-    <button id="go" class="btn primary">Create or join room</button>
-    <p id="err" class="err" role="alert"></p>
-    <ul class="points">
-      <li>Play, pause and seek stay in sync</li>
-      <li>Live chat and emoji reactions</li>
-      <li>Works on phone, tablet and desktop</li>
-    </ul>
-  </div>
-</main>
+<!-- Icon set (used everywhere with <svg class="ic"><use href="#i-name"/></svg>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-usercheck" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.41L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.41L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
+</svg>
+
+<div id="join" class="landing">
+
+  <header class="site-head">
+    <div class="wrap head-in">
+      <div class="logo"><span class="logo-mark" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="brand">Watchroom</span></div>
+      <nav class="nav" aria-label="Page sections">
+        <button class="navlink" type="button" data-go="how">How it works</button>
+        <button class="navlink" type="button" data-go="features">Features</button>
+        <button class="navlink" type="button" data-go="faq">FAQ</button>
+        <button class="btn primary sm" type="button" data-go="start">Start watching</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div class="copy">
+        <span class="eyebrow" id="eyebrow">No sign-up needed</span>
+        <h1 id="joinTitle">Watch YouTube together, in perfect sync.</h1>
+        <p class="lead" id="joinLead">Create a room, send the link, and watch the same video at the same moment. Chat while you watch.</p>
+        <ul class="points" id="points">
+          <li>Play, pause and seek stay in sync</li>
+          <li>If someone's internet is slow, everyone waits</li>
+          <li>Live chat and emoji reactions</li>
+          <li>Works on phone, tablet and desktop</li>
+        </ul>
+      </div>
+
+      <div class="join-card" id="start">
+        <!-- Shown only when someone opens an invite link -->
+        <div id="inviteBox" class="invite hide">
+          <div class="invite-ic" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></div>
+          <div class="invite-text">
+            <div class="invite-title" id="inviteTitle">Your friend invited you to watch together</div>
+            <div class="invite-sub" id="inviteSub">Enter your name to join the room.</div>
+          </div>
+          <div class="invite-code" id="inviteCode"></div>
+        </div>
+
+        <div class="fields">
+          <div class="f-name">
+            <label for="name" id="nameLabel">Your name</label>
+            <input id="name" maxlength="20" placeholder="e.g. Alex" autocomplete="off">
+          </div>
+          <div class="f-code" id="codeBlock">
+            <label for="codeIn">Room code</label>
+            <input id="codeIn" class="codein" placeholder="DJ918" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
+        </div>
+        <p class="fieldhint" id="codeHint">Have a code? Enter it to join your friend's room. Leave it empty to create a new room.</p>
+
+        <button id="go" class="btn primary" type="button">Create new room</button>
+        <p id="err" class="err" role="alert"></p>
+        <button id="switchMode" class="linkbtn hide" type="button">Not this room? Create a new one instead</button>
+      </div>
+
+      <!-- Little preview of what a room looks like -->
+      <div class="demo" aria-hidden="true">
+        <div class="demo-screen">
+          <div class="demo-play"><svg class="ic"><use href="#i-play"/></svg></div>
+          <span class="demo-emoji e1">🔥</span>
+          <span class="demo-emoji e2">😂</span>
+          <div class="demo-bar"><span></span></div>
+        </div>
+        <div class="demo-chat">
+          <div class="demo-sys">Nova joined the room</div>
+          <div class="demo-msg"><b>Nova</b>This part is so good 😂</div>
+          <div class="demo-msg me"><b>You</b>Wait for the ending!</div>
+        </div>
+        <div class="demo-people"><span>R</span><span>S</span><span>A</span><em>3 watching in sync</em></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="how">
+      <h2>How it works</h2>
+      <p class="sec-sub">Three steps and you're watching together.</p>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><h3>Create a room</h3><p>Enter your name, choose how many people and what you're watching. You get a short room code like #DJ918.</p></div>
+        <div class="step"><div class="step-n">2</div><h3>Invite your friends</h3><p>Send the invite link, or just share the code. They enter their name and they're in.</p></div>
+        <div class="step"><div class="step-n">3</div><h3>Press play together</h3><p>Paste any YouTube link. Everyone sees it, and play, pause and seek stay in sync.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features">
+      <h2>Made for watching together</h2>
+      <p class="sec-sub">Everything you need, nothing you don't.</p>
+      <div class="feats">
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-target"/></svg></div><h3>Perfect sync</h3><p>Anyone can play, pause or jump to a moment. Everyone follows instantly.</p></div>
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-wifi"/></svg></div><h3>Slow internet? Everyone waits</h3><p>If a friend's connection lags, the video pauses for all and resumes together.</p></div>
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-chat"/></svg></div><h3>Live chat and reactions</h3><p>Talk while you watch and send floating emoji reactions over the video.</p></div>
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-key"/></svg></div><h3>Join with a code</h3><p>Short room codes are easy to say out loud or type on a phone.</p></div>
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-usercheck"/></svg></div><h3>See who's here</h3><p>You're told when someone joins or leaves, and who's online right now.</p></div>
+        <div class="feat"><div class="feat-ic"><svg class="ic"><use href="#i-device"/></svg></div><h3>Works everywhere</h3><p>Phone, tablet or laptop. Full screen mode keeps the chat floating over the video.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <h2>Questions</h2>
+      <p class="sec-sub">Quick answers before you start.</p>
+      <div class="faq">
+        <details><summary>Do I need to sign up?</summary><p>No. Just enter a name and you're in. Nothing to install either.</p></details>
+        <details><summary>How do I invite someone?</summary><p>When your room is created you get the room code and link. You can also tap the code or "Copy link" at the top of the room at any time.</p></details>
+        <details><summary>How many people can join?</summary><p>You choose when you create the room: 2 to 5 people.</p></details>
+        <details><summary>Who controls the video?</summary><p>Everyone in the room. Anyone can load a video, play, pause or seek, and the rest follow.</p></details>
+        <details><summary>What if someone's internet is slow?</summary><p>The video pauses for everyone and shows who is loading. It resumes automatically when they catch up, or you can choose not to wait.</p></details>
+        <details><summary>When does a room expire?</summary><p>As soon as everyone has left. After that the code and link stop working, so just create a new room.</p></details>
+        <details><summary>Which videos work?</summary><p>Any public YouTube link, including youtu.be, Shorts and live links.</p></details>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="cta">
+        <h2>Ready to watch together?</h2>
+        <p class="sec-sub">It takes about ten seconds to start a room.</p>
+        <button class="btn primary" type="button" data-go="start">Create a room</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-in">
+      <div>
+        <div class="brand">Watchroom</div>
+        <div class="foot-sub">Watch YouTube together, in sync.</div>
+      </div>
+      <div class="foot-links">
+        <button class="navlink" type="button" data-go="how">How it works</button>
+        <button class="navlink" type="button" data-go="features">Features</button>
+        <button class="navlink" type="button" data-go="faq">FAQ</button>
+      </div>
+    </div>
+    <div class="wrap foot-copy">© <span id="year">2026</span> Watchroom. Videos are played from YouTube.</div>
+  </footer>
+</div>
 
 <div id="room" class="room hide">
   <header class="top">
     <div class="brand">Watchroom</div>
     <div class="top-actions">
-      <span class="chip" id="code"></span>
-      <button id="copy" class="btn ghost">Copy invite link</button>
+      <button id="code" class="code" type="button" title="Tap to copy room code" aria-label="Copy room code"></button>
+      <button id="copy" class="btn ghost" type="button"><svg class="ic"><use href="#i-link"/></svg><span class="bl">Copy link</span></button>
+      <button id="exitBtn" class="btn danger" type="button" aria-label="Exit room"><svg class="ic"><use href="#i-exit"/></svg><span class="lbl">Exit room</span></button>
     </div>
   </header>
 
@@ -42,36 +184,116 @@
       <div class="empty" id="empty">
         <div>
           <strong>No video yet</strong><br>
-          Paste a YouTube link below, then share the invite link so others can join.
+          <span id="emptyMsg">Paste a YouTube link below and press Load, then share the invite link or room code.</span>
         </div>
       </div>
       <div id="pwrap"><div id="player"></div></div>
+
+      <!-- Loader shown when someone's connection is slow -->
+      <div class="wait fx hide" id="wait" role="status" aria-live="polite">
+        <div class="spin"></div>
+        <div class="wait-title" id="waitTitle"></div>
+        <div class="wait-sub" id="waitSub"></div>
+        <button id="skipWait" class="pill" type="button">Don't wait</button>
+      </div>
+
+      <!-- Shown when everyone else has left -->
+      <div class="alone fx hide" id="alone" role="dialog" aria-labelledby="aloneTitle">
+        <div class="alone-card">
+          <div class="alone-ic" aria-hidden="true"><svg class="ic"><use href="#i-exit"/></svg></div>
+          <div class="alone-title" id="aloneTitle">Everyone left the room</div>
+          <div class="alone-sub">You're the only one here now. Leaving will close this room for good.</div>
+          <div class="alone-btns">
+            <button id="aloneLeave" class="btn ghost" type="button">Leave room</button>
+            <button id="aloneStay" class="btn primary" type="button">Continue</button>
+          </div>
+        </div>
+      </div>
+
       <div class="floaters" id="floaters"></div>
       <div class="fsb">
-        <button id="chatPill" class="pill hide">Chat <span id="badge" class="badge hide">0</span></button>
-        <button id="fsBtn" class="pill">Full screen</button>
+        <button id="syncBtn" class="pill" type="button">Resync</button>
+        <button id="chatPill" class="pill hide" type="button">Chat <span id="badge" class="badge hide">0</span></button>
+        <button id="fsBtn" class="pill" type="button">Full screen</button>
       </div>
-      <div id="toast" class="toast hide" role="status"></div>
+      <div id="toast" class="toast fx hide" role="status"></div>
     </div>
     <div class="load">
       <input id="yt" placeholder="Paste a YouTube link" autocomplete="off">
-      <button id="load" class="btn primary">Play</button>
+      <button id="load" class="btn primary" type="button">Load</button>
     </div>
     <p id="hint" class="hint" role="status"></p>
   </section>
 
   <aside class="chat" id="chat">
     <div class="chat-head">
-      <b>Chat</b>
+      <div class="chat-title"><b>Chat</b><span class="online" id="count">Only you online</span></div>
       <button id="chatHide" type="button">Hide chat</button>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="emo" id="emo"></div>
     <div class="send">
       <input id="txt" maxlength="300" placeholder="Send a message" autocomplete="off">
-      <button id="sendBtn" class="btn primary">Send</button>
+      <button id="sendBtn" class="btn primary" type="button">Send</button>
     </div>
   </aside>
+</div>
+
+<!-- Room setup popup -->
+<div id="setup" class="modal-ov fx hide" role="dialog" aria-labelledby="setupTitle">
+  <div class="modal-card">
+    <h2 id="setupTitle">Set up your room</h2>
+    <p class="m-sub">Two quick choices and your room is ready.</p>
+    <div class="m-label">How many people?</div>
+    <div class="pick" id="maxPick">
+      <button type="button" data-n="2" class="on">2</button>
+      <button type="button" data-n="3">3</button>
+      <button type="button" data-n="4">4</button>
+      <button type="button" data-n="5">5</button>
+    </div>
+    <div class="m-label">What are you watching?</div>
+    <div class="pick" id="kindPick">
+      <button type="button" data-k="Movie" class="on"><svg class="ic"><use href="#i-film"/></svg>Movie</button>
+      <button type="button" data-k="Song"><svg class="ic"><use href="#i-music"/></svg>Song</button>
+      <button type="button" data-k="Other"><svg class="ic"><use href="#i-spark"/></svg>Other</button>
+    </div>
+    <div class="m-btns">
+      <button id="setupBack" class="btn ghost" type="button">Back</button>
+      <button id="setupGo" class="btn primary" type="button">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room created popup -->
+<div id="created" class="modal-ov fx hide" role="dialog" aria-labelledby="createdTitle">
+  <div class="modal-card">
+    <div class="m-ic ok" aria-hidden="true"><svg class="ic"><use href="#i-ok"/></svg></div>
+    <h2 id="createdTitle">Your room is created</h2>
+    <p class="m-sub">Share this with your friends so they can join.</p>
+    <div class="big-code" id="shareCode"></div>
+    <div><button id="copyCode2" class="btn ghost" type="button"><svg class="ic"><use href="#i-copy"/></svg><span class="bl">Copy code</span></button></div>
+    <div class="share-label">Room link</div>
+    <div class="share-row">
+      <input id="shareLink" readonly>
+      <button id="copyLink2" class="btn primary" type="button"><svg class="ic"><use href="#i-link"/></svg><span class="bl">Copy link</span></button>
+    </div>
+    <div class="m-btns">
+      <button id="createdClose" class="btn primary" type="button">Enter room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room expired popup -->
+<div id="expired" class="modal-ov fx hide" role="dialog" aria-labelledby="expiredTitle">
+  <div class="modal-card">
+    <div class="m-ic warn" aria-hidden="true"><svg class="ic"><use href="#i-hourglass"/></svg></div>
+    <h2 id="expiredTitle">Room expired</h2>
+    <p class="m-sub">Everyone has left this room, so its code and link no longer work. Create a new room to watch together.</p>
+    <div class="m-btns">
+      <button id="expiredClose" class="btn ghost" type="button">Close</button>
+      <button id="expiredNew" class="btn primary" type="button">Create new room</button>
+    </div>
+  </div>
 </div>
 
 <script type="module" src="app.js"></script>

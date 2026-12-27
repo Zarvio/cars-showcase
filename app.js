@@ -34,7 +34,7 @@ let unread = 0, tabUnread = 0, toastTimer, hintTimer, applyTimer;
 let roomPlaying = false, started = false, needTap = false, lastState = null;
 let holding = false, myBuffering = false, bufTimer = null;
 let people = {}, peopleKnown = false;
-let setupName = "", pickMax = 2, pickKind = "Movie", leaving = false;
+let leaving = false;
 const ignored = new Set();
 
 const cleanCode = s => (s || "").split("#").pop().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
@@ -56,39 +56,26 @@ function closeEl(el) {
   el._t = setTimeout(() => el.classList.add("hide"), 220);
 }
 const isOpen = el => el.classList.contains("open");
-
 /* ---------- JOIN SCREEN ---------- */
-let inviteCode = cleanCode(location.hash.slice(1));   // set when someone opens an invite link
+const inviteCode = cleanCode(location.hash.slice(1));   // set when someone opens an invite link
+let joinMode = false;
 
 try { $("name").value = localStorage.getItem("wr_name") || ""; } catch (e) {}
 
 function err(t) { $("err").textContent = t; }
 
-function updateGoLabel() {
-  const joining = inviteCode || cleanCode($("codeIn").value);
-  $("go").textContent = joining ? "Join room" : "Create new room";
+function setMode(join) {
+  joinMode = join;
+  $("tabCreate").classList.toggle("on", !join);
+  $("tabJoin").classList.toggle("on", join);
+  $("codeBlock").classList.toggle("hide", !join);
+  $("go").textContent = join ? "Join room" : "Create room";
+  err("");
 }
+$("tabCreate").onclick = () => setMode(false);
+$("tabJoin").onclick = () => setMode(true);
 
-function showMode() {
-  const inv = !!inviteCode;
-  $("inviteBox").classList.toggle("hide", !inv);
-  $("codeBlock").classList.toggle("hide", inv);
-  $("codeHint").classList.toggle("hide", inv);
-  $("switchMode").classList.toggle("hide", !inv);
-  $("points").classList.toggle("hide", inv);
-  $("joinTitle").textContent = inv ? "Join your friend's watch party" : "Watch YouTube together, in perfect sync.";
-  $("joinLead").textContent = inv
-    ? "Enter your name and hop in. You'll be in sync with everyone right away."
-    : "Create a room, send the link, and watch the same video at the same moment. Chat while you watch. No sign-up needed.";
-  $("nameLabel").textContent = inv ? "Your name (shown in chat)" : "Your name";
-  $("eyebrow").textContent = inv ? "Friend's invite" : "No sign-up needed";
-  document.body.classList.toggle("is-invite", inv);
-  updateGoLabel();
-  if (inv) loadInviteInfo(inviteCode);
-}
-
-// One lookup for everything: is the room alive, full, and who is inside?
-// A room with nobody inside is expired.
+// Is the room alive or full? A room with nobody inside is expired.
 async function roomInfo(code) {
   try {
     const [m, p] = await Promise.all([
@@ -100,117 +87,68 @@ async function roomInfo(code) {
     let st = "ok";
     if (!list.length) {
       const age = meta && meta.at ? Date.now() - meta.at : 1e9;
-      if (age >= -5000 && age < 15000) st = "ok";          // room was created a moment ago
-      else {
+      if (!(age >= -5000 && age < 15000)) {
         st = "expired";
-        if (meta) remove(ref(db, "rooms/" + code)).catch(() => {});   // clean up the old data
+        if (meta) remove(ref(db, "rooms/" + code)).catch(() => {});
       }
     } else if (list.length >= ((meta && meta.max) || 5)) st = "full";
-    return { st, meta, names: list.map(x => x && x.name).filter(Boolean) };
-  } catch (e) { return { st: "ok", meta: null, names: [] }; }   // could not check, let them in
-}
-
-// Shows who is already inside and what is being watched (never the host's name in the title)
-async function loadInviteInfo(code) {
-  $("inviteCode").textContent = "#" + code.toUpperCase();
-  const info = await roomInfo(code);
-  if (inviteCode !== code) return;
-  if (info.st === "expired") { showExpired(); return; }
-  const n = info.names.length;
-  let sub = "Enter your name to join the room.";
-  if (n === 1) sub = info.names[0] + " is already in the room.";
-  else if (n > 1) sub = info.names[0] + " and " + (n - 1) + " more are already in the room.";
-  if (info.meta && info.meta.kind) sub += " Watching: " + info.meta.kind + ", " + n + "/" + (info.meta.max || 5) + " people.";
-  if (info.st === "full") sub = "This room is full right now.";
-  $("inviteSub").textContent = sub;
+    return { st };
+  } catch (e) { return { st: "ok" }; }
 }
 
 function showExpired() { openEl($("expired")); }
 $("expiredClose").onclick = () => closeEl($("expired"));
 $("expiredNew").onclick = () => {
   closeEl($("expired"));
-  inviteCode = "";
   $("codeIn").value = "";
   history.replaceState(null, "", location.pathname + location.search);
-  err("");
-  showMode();
+  setMode(false);
 };
 
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 $("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 $("codeIn").addEventListener("input", () => {
   $("codeIn").value = cleanCode($("codeIn").value);
-  updateGoLabel();
   err("");
 });
-// Pasting a code (or a full invite link) into the code box joins straight away
-$("codeIn").addEventListener("paste", () => setTimeout(() => {
-  if ($("name").value.trim() && cleanCode($("codeIn").value)) $("go").click();
-}, 60));
-$("switchMode").onclick = () => {
-  inviteCode = "";
-  history.replaceState(null, "", location.pathname + location.search);
-  err("");
-  showMode();
-  $("codeIn").focus();
-};
 
 $("go").onclick = async () => {
   const name = $("name").value.trim();
   if (!name) { err("Please enter your name."); $("name").focus(); return; }
-  const typed = inviteCode || cleanCode($("codeIn").value);
-  $("go").disabled = true;
-  try {
-    if (typed) {
-      const info = await roomInfo(typed);
-      if (info.st === "expired") { showExpired(); return; }
-      if (info.st === "full") { err("This room is full. Ask your friend to make space."); return; }
-      roomId = typed; isHost = false;
-    } else {
-      setupName = name;          // creating a room: ask the setup questions first
-      openEl($("setup"));
-      return;
-    }
-  } finally { $("go").disabled = false; }
+
+  if (joinMode) {
+    const code = cleanCode($("codeIn").value);
+    if (!code) { err("Please enter the room code."); $("codeIn").focus(); return; }
+    $("go").disabled = true;
+    const info = await roomInfo(code);
+    $("go").disabled = false;
+    if (info.st === "expired") { showExpired(); return; }
+    if (info.st === "full") { err("This room is full."); return; }
+    roomId = code; isHost = false;
+  } else {
+    roomId = newCode(); isHost = true;
+  }
 
   myName = name;
   try { localStorage.setItem("wr_name", myName); } catch (e) {}
   location.hash = roomId;
   enterRoom();
+
+  if (isHost) {
+    $("shareLink").value = location.href;
+    $("shareCode").textContent = roomId.toUpperCase();
+    openEl($("created"));
+  }
 };
 
-/* ---------- CREATE ROOM: SETUP + "ROOM CREATED" POPUPS ---------- */
-function pickOne(groupId, attr, cb) {
-  const btns = $(groupId).querySelectorAll("button");
-  btns.forEach(b => b.onclick = () => {
-    btns.forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    cb(b.dataset[attr]);
-  });
-}
-pickOne("maxPick", "n", v => pickMax = Number(v));
-pickOne("kindPick", "k", v => pickKind = v);
-
-$("setupBack").onclick = () => closeEl($("setup"));
-$("setupGo").onclick = () => {
-  closeEl($("setup"));
-  myName = setupName; roomId = newCode(); isHost = true;
-  try { localStorage.setItem("wr_name", myName); } catch (e) {}
-  location.hash = roomId;
-  enterRoom();
-  $("shareLink").value = location.href;
-  $("shareCode").textContent = roomId.toUpperCase();
-  setTimeout(() => openEl($("created")), 120);
-};
 $("createdClose").onclick = () => closeEl($("created"));
 $("copyCode2").onclick = () => copyText(roomId.toUpperCase(), $("copyCode2"), "Code copied");
 $("copyLink2").onclick = () => copyText(location.href, $("copyLink2"), "Link copied");
-
 function enterRoom() {
   stateRef = ref(db, `rooms/${roomId}/state`);
   msgsRef = ref(db, `rooms/${roomId}/messages`);
   presRef = ref(db, `rooms/${roomId}/presence`);
-  if (isHost) set(ref(db, `rooms/${roomId}/meta`), { max: pickMax, kind: pickKind, at: serverTimestamp() }).catch(() => {});
+  if (isHost) set(ref(db, `rooms/${roomId}/meta`), { max: 5, kind: "Other", at: serverTimestamp() }).catch(() => {});
   $("code").textContent = "#" + roomId.toUpperCase();
   $("emptyMsg").textContent = isHost
     ? "Paste a YouTube link below and press Load, then share the invite link or room code."
@@ -219,7 +157,8 @@ function enterRoom() {
   $("room").classList.remove("hide");
   buildChatUI();
   watchServerTime();
-  watchPresence();
+watchPresence();
+  watchTyping();
   loadYouTube();
 }
 
@@ -367,7 +306,7 @@ function render(m) {
 function sendMsg(text, big) {
   if (!text) return;
   push(msgsRef, { name: myName, by: me, text, big, ts: serverTimestamp() });
-  if (big) floatEmoji(text); else $("txt").value = "";
+  if (big) floatEmoji(text);else { $("txt").value = ""; setTyping(false); }
 }
 
 function sys(t) {
@@ -378,7 +317,40 @@ function sys(t) {
   list.appendChild(d);
   if (nearEnd) list.scrollTop = list.scrollHeight;
 }
+/* ---------- TYPING INDICATOR ---------- */
+let typingOn = false, typingTimer;
 
+function setTyping(v) {
+  clearTimeout(typingTimer);
+  if (v) typingTimer = setTimeout(() => setTyping(false), 2500);   // stopped typing
+  if (v === typingOn) return;
+  typingOn = v;
+  const r = ref(db, `rooms/${roomId}/typing/${me}`);
+  (v ? set(r, myName) : remove(r)).catch(() => {});
+}
+
+function watchTyping() {
+  onValue(ref(db, ".info/connected"), s => {
+    if (!s.val()) return;
+    typingOn = false;
+    onDisconnect(ref(db, `rooms/${roomId}/typing/${me}`)).remove();
+  });
+  onValue(ref(db, `rooms/${roomId}/typing`), snap => {
+    const names = Object.entries(snap.val() || {}).filter(([id]) => id !== me).map(([, n]) => n);
+const list = $("msgs");
+    let dots = list.querySelector(".dots");
+    if (!names.length) { if (dots) dots.remove(); return; }
+    if (dots) return;
+    const nearEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+    dots = document.createElement("div");
+    dots.className = "m dots";
+    dots.setAttribute("aria-label", "Typing");
+    dots.innerHTML = "<i></i><i></i><i></i>";
+    list.appendChild(dots);
+    if (nearEnd) list.scrollTop = list.scrollHeight;
+  });
+  $("txt").addEventListener("input", () => setTyping(!!$("txt").value.trim()));
+}
 /* ---------- NOTIFICATIONS ---------- */
 function notify(m) {
   if (m.big) floatEmoji(m.text);
@@ -639,7 +611,8 @@ function getVideoId(u) {
 
 /* ---------- FULL SCREEN WITH COLLAPSIBLE CHAT ---------- */
 function setCollapsed(c) {
-  chatEl.classList.toggle("collapsed", c);
+ chatEl.classList.toggle("collapsed", c);
+  fitPlayer();
   if (!c) {
     unread = 0; updateBadge();
     closeEl($("toast"));
@@ -653,7 +626,7 @@ function enterFs() {
   box.appendChild(chatEl);
   setCollapsed(false);
   $("chatPill").classList.remove("hide");
-  $("fsBtn").textContent = "Exit full screen";
+$("fsBtn").textContent = "✕ Exit";
   fitPlayer();
   try {
     const p = box.requestFullscreen ? box.requestFullscreen()
@@ -685,16 +658,9 @@ $("chatHide").onclick = () => setCollapsed(true);
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement && box.classList.contains("fs")) exitFs();
 });
-
 /* ---------- START ---------- */
-showMode();
-// Only auto-focus on devices with a mouse, so phones don't pop the keyboard open on load
-if (!$("name").value && window.matchMedia("(hover:hover)").matches) $("name").focus({ preventScroll: true });
-
-// Header / footer / button links scroll to a section (no URL hash, so the room code isn't touched)
-document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
-  const t = $(b.dataset.go);
-  if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (b.dataset.go === "start") setTimeout(() => $(inviteCode || !$("name").value ? "name" : "go").focus({ preventScroll: true }), 450);
-}));
-$("year").textContent = new Date().getFullYear();
+if (inviteCode) {                       // opened from a link: code is already filled
+  $("codeIn").value = inviteCode;
+  setMode(true);
+  roomInfo(inviteCode).then(i => { if (i.st === "expired") showExpired(); });
+} else setMode(false);

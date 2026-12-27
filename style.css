@@ -292,3 +292,59 @@ html{scroll-behavior:smooth}
   .fx,.modal-card,.alone-card{transition:none}
   html{scroll-behavior:auto}
 }
+/* Simple front page */
+.landing{display:flex;align-items:center;justify-content:center;padding:20px 16px}
+.landing .join-card{width:100%;max-width:400px;padding:26px 22px}
+.join-card .logo{justify-content:center}
+.tagline{text-align:center;color:var(--mute);margin:8px 0 0;font-size:.93rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:20px 0 18px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.tab{border:0;background:none;color:var(--mute);font-weight:700;padding:10px;border-radius:9px}
+.tab.on{background:var(--panel2);color:var(--text)}
+.join-card input{background:var(--bg)}
+.field{margin-top:14px}
+#go{margin-top:18px}
+/* Full screen: nothing overlaps the video */
+#syncBtn,#chatHide{display:none!important}
+.player-box.fs{--bar:calc(48px + env(safe-area-inset-top,0px));--side:min(300px,36vw)}
+.player-box.fs #pwrap,.player-box.fs .empty,.player-box.fs .wait,.player-box.fs .floaters{top:var(--bar);left:0;right:var(--side);bottom:0}
+.player-box.fs:has(.chat.collapsed) #pwrap,.player-box.fs:has(.chat.collapsed) .empty,.player-box.fs:has(.chat.collapsed) .wait,.player-box.fs:has(.chat.collapsed) .floaters{right:0}
+.player-box.fs .empty{padding:12px;font-size:.88rem}
+.player-box.fs .fsb{top:calc(7px + env(safe-area-inset-top,0px));right:8px}
+.player-box.fs .chat{top:var(--bar);right:0;bottom:0;width:var(--side);height:auto;min-height:0;border-radius:0;background:var(--panel)}
+.player-box.fs .chat-head{padding:8px 12px}
+.player-box.fs .emo{padding:4px 8px 0;gap:4px}
+.player-box.fs .emo button{padding:3px 8px;font-size:1rem}
+.player-box.fs .send{padding:8px;gap:6px}
+.player-box.fs .send input{min-width:0;padding:8px 10px}
+
+@media (orientation:portrait){
+  .player-box.fs #pwrap,.player-box.fs .empty,.player-box.fs .wait,.player-box.fs .floaters{right:0;bottom:auto;height:56.25vw}
+  .player-box.fs:has(.chat.collapsed) #pwrap,.player-box.fs:has(.chat.collapsed) .empty,.player-box.fs:has(.chat.collapsed) .wait,.player-box.fs:has(.chat.collapsed) .floaters{bottom:0;height:auto}
+  .player-box.fs .chat{top:calc(var(--bar) + 56.25vw);left:0;width:100%}
+}
+.m.dots{order:1;display:flex;gap:4px;flex:none;padding:11px 13px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+/* Home page: header, heading, steps, footer */
+.landing{flex-direction:column;justify-content:flex-start;padding:0}
+.hbar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;border-bottom:1px solid var(--line)}
+.htag{font-size:.78rem;font-weight:700;color:var(--accent-hi);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.home{flex:1;width:100%;max-width:920px;padding:24px 16px;display:grid;grid-template-columns:minmax(0,400px);grid-template-areas:"intro" "card" "how";justify-content:center;align-content:center;gap:22px}
+.intro{grid-area:intro;text-align:center}
+.intro h1{margin:0 0 8px;font-size:1.7rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.intro p{margin:0;color:var(--mute);font-size:.95rem}
+.landing .join-card{grid-area:card}
+.join-card .tabs{margin-top:0}
+.how{grid-area:how;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;color:var(--mute);font-size:.8rem}
+.how b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--panel2);color:var(--accent-hi)}
+.hfoot{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:.75rem;text-align:center}
+
+@media (min-width:901px){
+  .home{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"intro card" "how card";column-gap:64px;row-gap:28px}
+  .intro{text-align:left;align-self:end}
+  .intro h1{font-size:2.8rem}
+  .how{align-self:start}
+  .landing .join-card{align-self:center}
+}
